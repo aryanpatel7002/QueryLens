@@ -1,0 +1,17 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>QueryLens — SQL Studio</title>
+<link rel="stylesheet" href="studio.css">
+<header><nav><div class=flex><div class=logo></div><b>QueryLens</b></div><div class=actions><button id=demo>Motion demo</button><button id=theme aria-label="Switch theme">☾</button><button class=primary id=upload>↑ &nbsp;Import CSV</button></div></nav></header>
+<main><div class=hero><canvas width=1050 height=260></canvas><span>01 &nbsp; / &nbsp; SQL workspace</span><h1>Query <i>studio.</i></h1><p>Write a query. Follow each row. See what changes.</p><button id=pause aria-label="Pause animation">Ⅱ</button></div>
+<input type=file id=file accept=".csv,text/csv" hidden><p id=uploaderror role=alert></p>
+<div class=layout><aside class=box><div class=title><h2>Data explorer</h2><small>● Local</small></div><div class=source><strong id=filename>students.csv</strong><small id=summary></small></div><div id=fields><div class=eyebrow>Columns</div><div id=schema></div></div><hr><button class=wide id=sample>Load sample</button><button class=wide id=guide>SQL guide</button><hr><small>Files stay in this browser tab. Use <strong>data</strong> as your table name.</small></aside>
+<div><section class="box editor"><div class=title><h2><span style="color:#aba8ff">⌘</span> &nbsp; SQL editor</h2><div class=tools><small>Ctrl + Enter</small><button id=reset>Reset</button><button class=primary id=run>▶ &nbsp;Run query</button></div></div>
+<div class=desk><pre id=nums aria-hidden=true></pre><pre id=paint aria-hidden=true></pre><textarea aria-label="SQL query" id=sql wrap=off spellcheck=false maxlength=4000></textarea></div><div id=status role=status></div></section>
+<section id=trace class=box hidden><div class=title><h2>Query execution</h2><div class=tools><button id=before aria-label="Previous step">←</button><button id=playtrace>Pause</button><button id=after aria-label="Next step">→</button><button id=skip>Show results ↓</button></div></div><canvas id=screen aria-label="Animated query execution"></canvas><div id=spoken aria-live=polite></div></section><section class="box output"><div class=title><div class=tabs><button class=active id=results>Results</button><button id=explain>Excluded</button><button id=impact>What if</button></div><div class=tools><span id=count class=pill></span><button id=download>↓ CSV</button></div></div><div id=controls></div><div id=table></div><div class=title><small id=info></small><div class=tools><button id=prev>← Prev</button><button id=next>Next →</button></div></div></section></div></div></main>
+<dialog id=modal><div class=title><h2 id=caption></h2><button id=close>Close ×</button></div><div id=content></div></dialog>
+<script src="engine.js"></script>
+<script src="demo.js"></script>
+<script src="studio.js"></script>
+<script src="execution.js"></script>
+<script src="wave.js"></script>
+</html>
+
