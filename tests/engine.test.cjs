@@ -1,0 +1,22 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {csv,query}=require('../public/engine.js');
+const db=csv(fs.readFileSync(path.join(__dirname,'../examples/students.csv'),'utf8'));
+const sample='SELECT name, branch, marks, attendance FROM data WHERE marks >= 75 AND attendance >= 80 ORDER BY marks DESC;';
+const run=(s,d=db)=>query(s,d,true);
+test('sample trace',()=>assert.deepEqual(run(sample).steps.map(t=>t.after.length),[8,6,5,5,5]));
+test('sample ranking',()=>assert.deepEqual(run(sample).result.map(r=>r[0]),['Priya','Meera','Isha','Riya','Dev']));
+test('what if 80',()=>assert.equal(run(sample.replace('75','80')).result.length,3));
+test('attendance explains Aryan',()=>assert.deepEqual(run(sample).rules.map(f=>f.ok(db.rows[1])),[true,false]));
+test('source order stays unchanged',()=>{run(sample);assert.equal(db.rows[1][0],'Aryan')});
+test('quoted fields and BOM',()=>assert.deepEqual(csv('\uFEFFx,y\r\n"a,b","he said ""ok""\nnext"').rows,[['a,b','he said "ok"\nnext']]));
+test('spaces in headers',()=>assert.equal(run('select "full name" from data',csv('full name\nRiya')).idx[0],0));
+test('text values',()=>assert.equal(run("SELECT * FROM data WHERE branch = 'AI & DS'").result.length,3));
+test('zero rows and limit',()=>assert.equal(run('select * from data limit 0').result.length,0));
+test('projection',()=>assert.deepEqual(run('select marks,name from data').idx,[2,0]));
+test('blank sorted last both ways',()=>{for(let dir of ['ASC','DESC'])assert.equal(run('SELECT * FROM data ORDER BY n '+dir,csv('x,n\na,\nb,0\nc,-1')).result.at(-1)[0],'a')});
+test('limits and trace parity',()=>{let s='SELECT name FROM data ORDER BY marks DESC LIMIT 2';assert.deepEqual(run(s).result,query(s,db).result)});
+test('10k rows',()=>{let d=csv('n\n'+Array.from({length:10000},(_,i)=>i).join('\n'));assert.equal(run('SELECT * FROM data WHERE n >= 9990',d).result.length,10)});
+for(const input of ['a,a\n1,2','x,y\n1','x\n"oops','x\nlo"op','x\n'+'1\n'.repeat(10001)])test('invalid CSV '+input.length+' chars',()=>assert.throws(()=>csv(input)));
+for(const s of ['SELECT bad FROM data','DELETE FROM data','SELECT * FROM data; SELECT * FROM data','SELECT * FROM data LIMIT -1','SELECT * FROM data WHERE x = 1 OR x = 2','SELECT name,name FROM data'])test('reject '+s,()=>assert.throws(()=>run(s)));
+
