@@ -1,0 +1,2 @@
+Preserve the approved QueryLens Studio design in reference/QueryLens-Execution.html. Keep the editable SQL editor on the first screen and start execution animation on Run query. No automatic typing. Read .agents/skills/astra-ui-builder/SKILL.md and .agents/skills/astra-motion-check/SKILL.md for interface work. Keep public/ runnable offline. Run node --test tests/engine.test.cjs and report browser checks separately.
+
